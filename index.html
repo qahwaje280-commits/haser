@@ -1,0 +1,1727 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>نظام إدارة وتقارير الفئات الطلابية</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #3498db;
+            --secondary: #2c3e50;
+            --success: #27ae60;
+            --danger: #e74c3c;
+            --warning: #f39c12;
+            --info: #17a2b8;
+            --light: #f8f9fa;
+            --dark: #343a40;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #f5f7fa;
+            color: #333;
+            line-height: 1.6;
+        }
+        
+        .container {
+            width: 100%;
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        header {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            padding: 20px 0;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+        
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 20px;
+        }
+        
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .logo i {
+            font-size: 2.5rem;
+        }
+        
+        .logo h1 {
+            font-size: 1.8rem;
+        }
+        
+        .stats {
+            display: flex;
+            gap: 20px;
+        }
+        
+        .stat-box {
+            background: rgba(255, 255, 255, 0.2);
+            padding: 10px 15px;
+            border-radius: 8px;
+            text-align: center;
+            backdrop-filter: blur(10px);
+        }
+        
+        .stat-number {
+            font-size: 1.5rem;
+            font-weight: bold;
+        }
+        
+        .stat-label {
+            font-size: 0.9rem;
+        }
+        
+        .tabs {
+            display: flex;
+            margin-bottom: 20px;
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+        }
+        
+        .tab {
+            flex: 1;
+            padding: 15px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 600;
+            border-bottom: 3px solid transparent;
+        }
+        
+        .tab.active {
+            background-color: var(--primary);
+            color: white;
+            border-bottom: 3px solid var(--secondary);
+        }
+        
+        .tab:hover:not(.active) {
+            background-color: #eef2f7;
+        }
+        
+        .tab-content {
+            display: none;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        .main-content {
+            display: grid;
+            grid-template-columns: 280px 1fr;
+            gap: 20px;
+        }
+        
+        .sidebar {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+            height: fit-content;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+        
+        .categories {
+            list-style: none;
+        }
+        
+        .category-item {
+            padding: 12px 15px;
+            margin-bottom: 8px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .category-item:hover {
+            background-color: #eef2f7;
+        }
+        
+        .category-item.active {
+            background-color: var(--primary);
+            color: white;
+        }
+        
+        .category-item i {
+            width: 20px;
+            text-align: center;
+        }
+        
+        .content-area {
+            background: white;
+            border-radius: 10px;
+            padding: 25px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+            min-height: 600px;
+        }
+        
+        .content-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .content-title {
+            font-size: 1.5rem;
+            color: var(--secondary);
+        }
+        
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .btn-primary {
+            background-color: var(--primary);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background-color: #2980b9;
+            transform: translateY(-2px);
+        }
+        
+        .btn-success {
+            background-color: var(--success);
+            color: white;
+        }
+        
+        .btn-success:hover {
+            background-color: #219653;
+            transform: translateY(-2px);
+        }
+        
+        .btn-danger {
+            background-color: var(--danger);
+            color: white;
+        }
+        
+        .btn-danger:hover {
+            background-color: #c0392b;
+            transform: translateY(-2px);
+        }
+        
+        .btn-warning {
+            background-color: var(--warning);
+            color: white;
+        }
+        
+        .btn-warning:hover {
+            background-color: #e67e22;
+            transform: translateY(-2px);
+        }
+        
+        .btn-info {
+            background-color: var(--info);
+            color: white;
+        }
+        
+        .btn-info:hover {
+            background-color: #138496;
+            transform: translateY(-2px);
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+        }
+        
+        th, td {
+            padding: 12px 15px;
+            text-align: right;
+            border-bottom: 1px solid #eee;
+        }
+        
+        th {
+            background-color: #f8f9fa;
+            font-weight: 600;
+            color: var(--secondary);
+            position: sticky;
+            top: 0;
+        }
+        
+        tr:hover {
+            background-color: #f8f9fa;
+        }
+        
+        .actions {
+            display: flex;
+            gap: 8px;
+        }
+        
+        .action-btn {
+            padding: 6px 10px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            transition: all 0.3s ease;
+        }
+        
+        .edit-btn {
+            background-color: var(--warning);
+            color: white;
+        }
+        
+        .edit-btn:hover {
+            background-color: #e67e22;
+            transform: scale(1.05);
+        }
+        
+        .delete-btn {
+            background-color: var(--danger);
+            color: white;
+        }
+        
+        .delete-btn:hover {
+            background-color: #c0392b;
+            transform: scale(1.05);
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            animation: fadeIn 0.3s;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        .modal-content {
+            background-color: white;
+            padding: 30px;
+            border-radius: 10px;
+            width: 90%;
+            max-width: 600px;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            animation: slideIn 0.3s;
+        }
+        
+        @keyframes slideIn {
+            from { transform: translateY(-50px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+        
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .modal-title {
+            font-size: 1.3rem;
+            color: var(--secondary);
+        }
+        
+        .close-btn {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: #777;
+            transition: color 0.3s;
+        }
+        
+        .close-btn:hover {
+            color: var(--danger);
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #555;
+        }
+        
+        input, select, textarea {
+            width: 100%;
+            padding: 10px 15px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 1rem;
+            transition: border 0.3s;
+        }
+        
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.2);
+        }
+        
+        .form-row {
+            display: flex;
+            gap: 15px;
+        }
+        
+        .form-row .form-group {
+            flex: 1;
+        }
+        
+        .form-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            margin-top: 25px;
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: #777;
+        }
+        
+        .empty-state i {
+            font-size: 3rem;
+            margin-bottom: 15px;
+            color: #ddd;
+        }
+        
+        .empty-state p {
+            font-size: 1.1rem;
+        }
+        
+        .note {
+            background-color: #fff3cd;
+            border: 1px solid #ffeaa7;
+            padding: 10px;
+            margin: 15px 0;
+            border-radius: 5px;
+            font-size: 14px;
+        }
+        
+        /* تنسيقات التقرير */
+        .report-page {
+            page-break-after: always;
+            margin-bottom: 30px;
+            padding: 20px;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+        }
+        
+        .report-header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 15px;
+            background-color: #f8f9fa;
+            border-radius: 8px;
+            border: 2px solid #dee2e6;
+        }
+        
+        .report-header h1 {
+            color: #2c3e50;
+            margin-bottom: 10px;
+            font-size: 24px;
+        }
+        
+        .report-header .date {
+            color: #7f8c8d;
+            font-size: 16px;
+        }
+        
+        .report-category-title {
+            background-color: #3498db;
+            color: white;
+            padding: 12px;
+            margin: 25px 0 15px 0;
+            border-radius: 6px;
+            text-align: center;
+            font-size: 20px;
+            font-weight: bold;
+        }
+        
+        .report-note {
+            background-color: #fff3cd;
+            border: 1px solid #ffeaa7;
+            padding: 10px;
+            margin: 15px 0;
+            border-radius: 5px;
+            font-size: 14px;
+        }
+        
+        .report-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 15px 0;
+            font-size: 14px;
+        }
+        
+        .report-table th {
+            background-color: #34495e;
+            color: white;
+            padding: 12px;
+            text-align: center;
+            border: 1px solid #ddd;
+        }
+        
+        .report-table td {
+            padding: 10px;
+            text-align: center;
+            border: 1px solid #ddd;
+        }
+        
+        .report-table tr:nth-child(even) {
+            background-color: #f8f9fa;
+        }
+        
+        .student-count {
+            background-color: #27ae60;
+            color: white;
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-weight: bold;
+            display: inline-block;
+            margin: 10px 0;
+        }
+        
+        .report-footer {
+            text-align: center;
+            margin-top: 30px;
+            padding: 15px;
+            color: #7f8c8d;
+            font-size: 12px;
+            border-top: 1px solid #dee2e6;
+        }
+        
+        .no-print {
+            display: block;
+        }
+        
+        @media print {
+            body {
+                padding: 0;
+                background-color: white;
+            }
+            
+            .no-print {
+                display: none !important;
+            }
+            
+            .report-page {
+                page-break-after: always;
+                margin: 0;
+                box-shadow: none;
+                border-radius: 0;
+            }
+            
+            .tabs, .sidebar, .modal, .btn {
+                display: none !important;
+            }
+            
+            .tab-content.report {
+                display: block !important;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+            
+            .sidebar {
+                display: none;
+            }
+            
+            .header-content {
+                flex-direction: column;
+                gap: 20px;
+            }
+            
+            .stats {
+                width: 100%;
+                justify-content: space-between;
+            }
+            
+            .form-row {
+                flex-direction: column;
+                gap: 0;
+            }
+            
+            .actions {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="header-content">
+                <div class="logo">
+                    <i class="fas fa-user-graduate"></i>
+                    <h1>نظام إدارة وتقارير الفئات الطلابية</h1>
+                </div>
+                <div class="stats">
+                    <div class="stat-box">
+                        <div class="stat-number" id="totalStudents">0</div>
+                        <div class="stat-label">إجمالي الطلاب</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-number" id="activeCategory">0</div>
+                        <div class="stat-label">في الفئة المحددة</div>
+                    </div>
+                </div>
+            </div>
+        </header>
+        
+        <div class="tabs">
+            <div class="tab active" data-tab="management">إدارة الطلاب</div>
+            <div class="tab" data-tab="report">التقارير</div>
+        </div>
+        
+        <!-- قسم إدارة الطلاب -->
+        <div class="tab-content active" id="management-tab">
+            <div class="main-content">
+                <div class="sidebar">
+                    <ul class="categories">
+                        <li class="category-item active" data-category="all">
+                            <i class="fas fa-users"></i>
+                            <span>جميع الطلاب</span>
+                        </li>
+                        <li class="category-item" data-category="frequent-absence">
+                            <i class="fas fa-user-clock"></i>
+                            <span>الغياب المتكرر</span>
+                        </li>
+                        <li class="category-item" data-category="low-achievement">
+                            <i class="fas fa-chart-line-down"></i>
+                            <span>ضعاف التحصيل (المكملين)</span>
+                        </li>
+                        <li class="category-item" data-category="repeaters">
+                            <i class="fas fa-redo"></i>
+                            <span>الطلبة المعيدين</span>
+                        </li>
+                        <li class="category-item" data-category="behavioral">
+                            <i class="fas fa-exclamation-triangle"></i>
+                            <span>المشكلات السلوكية</span>
+                        </li>
+                        <li class="category-item" data-category="orphans">
+                            <i class="fas fa-hands-helping"></i>
+                            <span>الطلبة الأيتام</span>
+                        </li>
+                        <li class="category-item" data-category="dropouts">
+                            <i class="fas fa-door-open"></i>
+                            <span>التاركون (المتسربون)</span>
+                        </li>
+                        <li class="category-item" data-category="living-with-relatives">
+                            <i class="fas fa-home"></i>
+                            <span>المقيمون مع غير الوالدين</span>
+                        </li>
+                        <li class="category-item" data-category="chronic-diseases">
+                            <i class="fas fa-stethoscope"></i>
+                            <span>ذوو الأمراض المزمنة</span>
+                        </li>
+                        <li class="category-item" data-category="disabilities">
+                            <i class="fas fa-wheelchair"></i>
+                            <span>ذوو الصعوبات والإعاقات</span>
+                        </li>
+                        <li class="category-item" data-category="talented">
+                            <i class="fas fa-star"></i>
+                            <span>الموهوبون</span>
+                        </li>
+                        <li class="category-item" data-category="other-nationalities">
+                            <i class="fas fa-globe"></i>
+                            <span>الجنسيات الأخرى</span>
+                        </li>
+                        <li class="category-item" data-category="exceptional-circumstances">
+                            <i class="fas fa-exclamation-circle"></i>
+                            <span>ذوو الظروف الاستثنائية</span>
+                        </li>
+                        <li class="category-item" data-category="child-labor">
+                            <i class="fas fa-hammer"></i>
+                            <span>متأثرون بعمل الأطفال</span>
+                        </li>
+                    </ul>
+                </div>
+                
+                <div class="content-area">
+                    <div class="content-header">
+                        <h2 class="content-title" id="currentCategory">جميع الطلاب</h2>
+                        <div>
+                            <button class="btn btn-primary" id="addStudentBtn">
+                                <i class="fas fa-plus"></i>
+                                إضافة طالب جديد
+                            </button>
+                            <button class="btn btn-info" id="generateReportBtn">
+                                <i class="fas fa-file-pdf"></i>
+                                إنشاء تقرير
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="note" id="categoryNote" style="display: none;">
+                        <!-- سيتم ملؤها بناءً على الفئة المحددة -->
+                    </div>
+                    
+                    <div class="table-container">
+                        <table id="studentsTable">
+                            <thead id="studentsTableHead">
+                                <!-- سيتم ملؤها بناءً على الفئة المحددة -->
+                            </thead>
+                            <tbody id="studentsTableBody">
+                                <!-- سيتم ملؤها بالبيانات -->
+                            </tbody>
+                        </table>
+                        
+                        <div class="empty-state" id="emptyState">
+                            <i class="fas fa-user-slash"></i>
+                            <p>لا توجد بيانات للعرض</p>
+                            <button class="btn btn-primary" id="addFirstStudent" style="margin-top: 15px;">
+                                <i class="fas fa-plus"></i>
+                                إضافة طالب جديد
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- قسم التقارير -->
+        <div class="tab-content report" id="report-tab">
+            <div class="no-print" style="text-align: center; margin-bottom: 20px; padding: 10px; background-color: #e74c3c; color: white;">
+                <button onclick="window.print()" class="btn" style="background-color: #2c3e50; color: white;">
+                    <i class="fas fa-print"></i> طباعة التقرير
+                </button>
+                <button class="btn btn-info" id="backToManagement" style="margin-left: 10px;">
+                    <i class="fas fa-arrow-right"></i> العودة للإدارة
+                </button>
+            </div>
+            
+            <div id="reportContainer">
+                <!-- سيتم ملؤها بالتقارير -->
+            </div>
+        </div>
+    </div>
+    
+    <!-- نموذج إضافة/تعديل طالب -->
+    <div class="modal" id="studentModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title" id="modalTitle">إضافة طالب جديد</h3>
+                <button class="close-btn" id="closeModal">&times;</button>
+            </div>
+            <form id="studentForm">
+                <input type="hidden" id="studentId">
+                <input type="hidden" id="studentCategoryType">
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="studentName">اسم الطالب</label>
+                        <input type="text" id="studentName" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="studentGrade">الصف</label>
+                        <select id="studentGrade" required>
+                            <option value="">اختر الصف</option>
+                            <option value="الصف الأول">الصف الأول</option>
+                            <option value="الصف الثاني">الصف الثاني</option>
+                            <option value="الصف الثالث">الصف الثالث</option>
+                            <option value="الصف الرابع">الصف الرابع</option>
+                            <option value="الصف الخامس">الصف الخامس</option>
+                            <option value="الصف السادس">الصف السادس</option>
+                            <option value="الصف السابع">الصف السابع</option>
+                            <option value="الصف الثامن">الصف الثامن</option>
+                            <option value="الصف التاسع">الصف التاسع</option>
+                            <option value="الصف العاشر">الصف العاشر</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="form-group" id="categorySpecificFields">
+                    <!-- سيتم ملؤها بناءً على الفئة المحددة -->
+                </div>
+                
+                <div class="form-group">
+                    <label for="studentPhone">رقم الهاتف</label>
+                    <input type="text" id="studentPhone" placeholder="رقم هاتف ولي الأمر">
+                </div>
+                
+                <div class="form-group">
+                    <label for="studentNotes">ملاحظات إضافية</label>
+                    <textarea id="studentNotes" rows="3"></textarea>
+                </div>
+                
+                <div class="form-actions">
+                    <button type="button" class="btn btn-danger" id="cancelBtn">إلغاء</button>
+                    <button type="submit" class="btn btn-success" id="saveBtn">حفظ</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // بيانات المثال
+        let students = [
+            // الطلبة ذوي الغياب المتكرر
+            { id: 1, name: 'حميده الدين "بعد صالح" رداد', grade: 'الصف الداعم', category: 'frequent-absence', details: '28 يوم غياب', phone: '07B9999', notes: '' },
+            { id: 2, name: 'زن الدين "زايد علي" علينا', grade: 'الصف الداعم', category: 'frequent-absence', details: '14 يوم غياب', phone: '07B7323059', notes: '' },
+            { id: 3, name: 'بهاء العين "بحث معمود" أو زخيرة', grade: 'الصف الداعm', category: 'frequent-absence', details: '11 يوم غياب', phone: '07B7283646', notes: '' },
+            { id: 4, name: 'سيف الدين "بعد صالح" رساندان', grade: 'الصف الداعم', category: 'frequent-absence', details: '9 يوم غياب', phone: '07B5483624', notes: '' },
+            { id: 5, name: 'سيف الدين "بعد صالح" القومي', grade: 'الصف الداعم', category: 'frequent-absence', details: '4 يوم غياب', phone: '07B7100813', notes: '' },
+            
+            // ضعاف التحصيل (المكملين)
+            { id: 6, name: 'أحمد تازر حفيزة ابو سلامة', grade: 'الصف المنبع', category: 'low-achievement', details: '5 إكمالات', phone: '5', notes: '' },
+            { id: 7, name: 'أحمد سلمي محمد ياسين', grade: 'الصف الماض', category: 'low-achievement', details: '5 إكمالات', phone: '5', notes: '' },
+            { id: 8, name: 'أحمد جطر أحمد حسن', grade: 'الصف المنبع', category: 'low-achievement', details: '3 إكمالات', phone: '0799240695', notes: '' },
+            { id: 9, name: 'أحمد جطر حسن الحديد الزهدية الأزلى', grade: 'الصف الخاطر', category: 'low-achievement', details: '3 إكمالات', phone: '4772771', notes: '' },
+            { id: 10, name: 'أحمد شركت عبد الرحمن عبد الله', grade: 'الصف الخاص', category: 'low-achievement', details: '4 إكمالات', phone: '064772772', notes: '' },
+            
+            // الطلبة المعيدين
+            { id: 11, name: 'أحمد تازر حفيزة ابو سلامة', grade: 'الصف المنبع', category: 'repeaters', details: 'تحصيل', phone: '5', notes: '' },
+            { id: 12, name: 'أحمد جطر أحمد حسن', grade: 'الصف المنبع', category: 'repeaters', details: 'تحصيل', phone: '0799240695', notes: '' },
+            { id: 13, name: 'أحمد جطر حسن الحديد الزهدية الأزلى', grade: 'الصف الخاطر', category: 'repeaters', details: 'تحصيل', phone: '4772771', notes: '' },
+            { id: 14, name: 'أحمد شركت عبد الرحمن عبد الله', grade: 'الصف الخاص', category: 'repeaters', details: 'تحصيل', phone: '064772772', notes: '' },
+            { id: 15, name: 'أحمد خانم حسين عرفات', grade: 'الصف المنبع', category: 'repeaters', details: 'تحصيل', phone: '0706800828', notes: '' },
+            
+            // المشكلات السلوكية
+            { id: 16, name: 'سيف الدين "بعد صالح" اسامتيل', grade: 'الصف الداعم', category: 'behavioral', details: 'عنف لفظي', phone: '07B0060973', notes: '' },
+            { id: 17, name: 'سيف الدين "بعد صالح" رساندان', grade: 'الصف الداعم', category: 'behavioral', details: 'تخريب', phone: '07B5483624', notes: '' },
+            { id: 18, name: 'سيف الدين "بعد صالح" القومي', grade: 'الصف الداعم', category: 'behavioral', details: 'تنمر', phone: '07B7100813', notes: '' },
+            { id: 19, name: 'زن الدين "بعد صالح" ماجستري شاهني', grade: 'الصف الداعم', category: 'behavioral', details: 'عنف جسدي', phone: '07B6565437', notes: '' },
+            { id: 20, name: 'أحمد فرأس أحمد ناوو', grade: 'الصف الخاص', category: 'behavioral', details: 'تخريب', phone: '0798888888', notes: '' },
+            
+            // الطلبة الأيتام
+            { id: 21, name: 'بوني الله محمد حسن "السفراني"', grade: 'الصف الداعم', category: 'orphans', details: 'أب', phone: '07B8115803', notes: '' },
+            { id: 22, name: 'بهاء العين "بعد صالح" للحسنة', grade: 'الصف الداعم', category: 'orphans', details: 'أم', phone: '07B8194742', notes: '' },
+            { id: 23, name: 'حدد الله عبد الحمد الله "بعد صالح"', grade: 'الصف الداعم', category: 'orphans', details: 'أب', phone: '07B9944423', notes: '' },
+            { id: 24, name: 'سيف الدين "بعد صالح" عبدهللا', grade: 'الصف الداعم', category: 'orphans', details: 'أم', phone: '07B7365708', notes: '' },
+            { id: 25, name: 'سيف الدين "بعد صالح" اسامتيل', grade: 'الصف الداعم', category: 'orphans', details: 'أب', phone: '07B0060973', notes: '' }
+        ];
+
+        // العناصر الرئيسية
+        const studentsTableHead = document.getElementById('studentsTableHead');
+        const studentsTableBody = document.getElementById('studentsTableBody');
+        const emptyState = document.getElementById('emptyState');
+        const categoryNote = document.getElementById('categoryNote');
+        const totalStudentsElement = document.getElementById('totalStudents');
+        const activeCategoryElement = document.getElementById('activeCategory');
+        const currentCategoryElement = document.getElementById('currentCategory');
+        const categoryItems = document.querySelectorAll('.category-item');
+        const studentModal = document.getElementById('studentModal');
+        const studentForm = document.getElementById('studentForm');
+        const modalTitle = document.getElementById('modalTitle');
+        const studentIdInput = document.getElementById('studentId');
+        const studentCategoryTypeInput = document.getElementById('studentCategoryType');
+        const studentNameInput = document.getElementById('studentName');
+        const studentGradeInput = document.getElementById('studentGrade');
+        const studentPhoneInput = document.getElementById('studentPhone');
+        const categorySpecificFields = document.getElementById('categorySpecificFields');
+        const studentNotesInput = document.getElementById('studentNotes');
+        const addStudentBtn = document.getElementById('addStudentBtn');
+        const addFirstStudentBtn = document.getElementById('addFirstStudent');
+        const generateReportBtn = document.getElementById('generateReportBtn');
+        const backToManagementBtn = document.getElementById('backToManagement');
+        const closeModalBtn = document.getElementById('closeModal');
+        const cancelBtn = document.getElementById('cancelBtn');
+        const saveBtn = document.getElementById('saveBtn');
+        const tabs = document.querySelectorAll('.tab');
+        const tabContents = document.querySelectorAll('.tab-content');
+        const reportContainer = document.getElementById('reportContainer');
+
+        // المتغيرات
+        let currentCategory = 'all';
+        let editingStudentId = null;
+
+        // تعريف رؤوس الجداول لكل فئة
+        const tableHeaders = {
+            'all': ['الرقم', 'اسم الطالب', 'الصف', 'الفئة', 'التفاصيل', 'رقم الهاتف', 'الإجراءات'],
+            'frequent-absence': ['الرقم', 'اسم الطالب', 'الصف', 'أيام الغياب', 'رقم الهاتف', 'ملاحظات', 'الإجراءات'],
+            'low-achievement': ['الرقم', 'اسم الطالب', 'الصف', 'عدد الإكمالات', 'رقم الهاتف', 'ملاحظات', 'الإجراءات'],
+            'repeaters': ['الرقم', 'اسم الطالب', 'الصف', 'سبب الإعادة', 'رقم الهاتف', 'ملاحظات', 'الإجراءات'],
+            'behavioral': ['الرقم', 'اسم الطالب', 'الصف', 'نوع المشكلة', 'رقم الهاتف', 'ملاحظات', 'الإجراءات'],
+            'orphans': ['الرقم', 'اسم الطالب', 'الصف', 'جهة اليتم', 'رقم الهاتف', 'ملاحظات', 'الإجراءات'],
+            'dropouts': ['الرقم', 'اسم الطالب', 'الصف', 'تاريخ التسرب', 'رقم الهاتف', 'ملاحظات', 'الإجراءات'],
+            'living-with-relatives': ['الرقم', 'اسم الطالب', 'الصف', 'جهة الإقامة', 'رقم الهاتف', 'ملاحظات', 'الإجراءات'],
+            'chronic-diseases': ['الرقم', 'اسم الطالب', 'الصف', 'نوع المرض', 'رقم الهاتف', 'ملاحظات', 'الإجراءات'],
+            'disabilities': ['الرقم', 'اسم الطالب', 'الصف', 'نوع الإعاقة', 'الشدة', 'متعدد', 'الخدمات', 'رقم الهاتف', 'الإجراءات'],
+            'talented': ['الرقم', 'اسم الطالب', 'الصف', 'نوع الموهبة', 'رقم الهاتف', 'ملاحظات', 'الإجراءات'],
+            'other-nationalities': ['الرقم', 'اسم الطالب', 'الصف', 'الجنسية', 'المشكلات', 'الخدمات', 'رقم الهاتف', 'الإجراءات'],
+            'exceptional-circumstances': ['الرقم', 'اسم الطالب', 'الصف', 'نوع الظرف', 'رقم الهاتف', 'ملاحظات', 'الإجراءات'],
+            'child-labor': ['الرقم', 'اسم الطالب', 'الصف', 'نوع العمل', 'رقم الهاتف', 'ملاحظات', 'الإجراءات']
+        };
+
+        // تعريف ملاحظات الفئات
+        const categoryNotes = {
+            'frequent-absence': 'هم الطلبة الذين بلغ عدد أيام غيابهم (10) أيام فأكثر دون عذر وفقاً لسجل دوام الطلبة خلال الشهر الأول من الدوام',
+            'low-achievement': 'هم الطلبة الذين حصلوا على "إكمالين أو ثلاثة" وفقاً للجداول العلامات المدرسية',
+            'repeaters': 'مع الإشارة إلى سبب الإعادة (الغياب: أي تجاوز نسبة الغياب/ التحصيل: أي 4 إكمالات فأكثر) وفقاً لجداول العلامات المدرسية',
+            'behavioral': 'هم الطلبة الذين يظهرون المشكلات التالية: العنف اللفظي والجسدي، التخريب، السرقة، التنمّر، والإنذارات...',
+            'orphans': 'هم الطلبة الذين توفي أحد والديهم أو كلاهما',
+            'dropouts': 'هم الطلبة الذين دوّنت عند أسماءهم ملاحظة (ترك/ت إلى البيت.....) في سجلات المدرسة',
+            'living-with-relatives': 'هم الطلبة الذين يقيمون من أحد الأقارب (كالجد/ة، الأخ/ت، العم/ة، الخال/ة....)',
+            'chronic-diseases': 'هم الطلبة الذين يعانون من أمراض: الصرع، السكري، القلب، الربو، التلاسيميا، سوء التغذية، السمنة، السرطان، التهاب الجهاز البولي، أمراض جلدية، أمراض الحساسية، أمراض مناعية، الاضطرابات النفسية المشخصة',
+            'disabilities': 'هم الطلبة الذين يعانون من صعوبات تعلم، بطء تعلم (مع تقرير)، صعوبات حركية، سمعية، بصرية، نطق، اضطرابات نمائية مشخصة',
+            'talented': 'هم الطلبة الذين يتصفون بقدرة على أداء متميز عن بقية أقرانه في مجال القدرات العقلية، أو الابداعية أو الفنية أو القيادية أو الأكاديمية أو النفسحركية',
+            'other-nationalities': 'هم الطلبة اللاجئون من سوريا أو الجنسيات الأخرى (سوري، مصري، ....)',
+            'exceptional-circumstances': 'هم الطلبة الذين يتعرضون لمشكلات وظروف استثنائية وطارئة: (طلاق الوالدين، حبس أحد الوالدين، حبس الطالب في الأحداث، الانفصال المؤقت للوالدين، الجلوة العشائرية، ...)',
+            'child-labor': 'هم الطلبة الذين يقومون بالعمل في سن مبكرة خلال حياتهم المدرسية'
+        };
+
+        // تعريف أسماء الفئات بالعربية
+        const categoryNames = {
+            'all': 'جميع الطلاب',
+            'frequent-absence': 'الغياب المتكرر',
+            'low-achievement': 'ضعاف التحصيل (المكملين)',
+            'repeaters': 'الطلبة المعيدين',
+            'behavioral': 'المشكلات السلوكية',
+            'orphans': 'الطلبة الأيتام',
+            'dropouts': 'التاركون (المتسربون)',
+            'living-with-relatives': 'المقيمون مع غير الوالدين',
+            'chronic-diseases': 'ذوو الأمراض المزمنة',
+            'disabilities': 'ذوو الصعوبات والإعاقات',
+            'talented': 'الموهوبون',
+            'other-nationalities': 'الجنسيات الأخرى',
+            'exceptional-circumstances': 'ذوو الظروف الاستثنائية',
+            'child-labor': 'متأثرون بعمل الأطفال'
+        };
+
+        // تعريف أسماء الفئات للتقرير
+        const reportCategoryNames = {
+            'frequent-absence': 'الطلبة ذوي الغياب المتكرر',
+            'low-achievement': 'الطلبة ذوي التحصيل المتدني (المكملين)',
+            'repeaters': 'الطلبة المعيدين (الراسبين)',
+            'behavioral': 'الطلبة ذوي المشكلات السلوكية',
+            'orphans': 'الطلبة الأيتام',
+            'dropouts': 'الطلبة التاركين (المتسربين)',
+            'living-with-relatives': 'الطلبة المقيمون مع غير الوالدين',
+            'chronic-diseases': 'الطلبة ذوي الأمراض المزمنة',
+            'disabilities': 'الطلبة ذوي الصعوبات والإعاقات',
+            'talented': 'الطلبة الموهوبين',
+            'other-nationalities': 'الطلبة من الجنسيات الأخرى',
+            'exceptional-circumstances': 'الطلبة المتأثرون (بظروف استثنائية)',
+            'child-labor': 'الطلبة المتأثرون (بعمل الأطفال)'
+        };
+
+        // تهيئة التطبيق
+        function init() {
+            renderStudents();
+            updateStats();
+            generateReport();
+            
+            // إضافة مستمعي الأحداث
+            addStudentBtn.addEventListener('click', openAddModal);
+            addFirstStudentBtn.addEventListener('click', openAddModal);
+            generateReportBtn.addEventListener('click', generateReportAndSwitch);
+            backToManagementBtn.addEventListener('click', switchToManagement);
+            closeModalBtn.addEventListener('click', closeModal);
+            cancelBtn.addEventListener('click', closeModal);
+            studentForm.addEventListener('submit', saveStudent);
+            
+            // إغلاق النافذة عند النقر خارجها
+            window.addEventListener('click', (e) => {
+                if (e.target === studentModal) {
+                    closeModal();
+                }
+            });
+            
+            // مستمعي الأحداث للتبويبات
+            tabs.forEach(tab => {
+                tab.addEventListener('click', () => {
+                    const tabId = tab.getAttribute('data-tab');
+                    switchTab(tabId);
+                });
+            });
+            
+            categoryItems.forEach(item => {
+                item.addEventListener('click', () => {
+                    switchCategory(item);
+                });
+            });
+        }
+
+        // تبديل التبويبات
+        function switchTab(tabId) {
+            // إزالة النشاط من جميع التبويبات
+            tabs.forEach(tab => tab.classList.remove('active'));
+            tabContents.forEach(content => content.classList.remove('active'));
+            
+            // إضافة النشاط للتبويب المحدد
+            document.querySelector(`.tab[data-tab="${tabId}"]`).classList.add('active');
+            document.getElementById(`${tabId}-tab`).classList.add('active');
+            
+            if (tabId === 'report') {
+                generateReport();
+            }
+        }
+
+        // تبديل الفئة
+        function switchCategory(item) {
+            // إزالة النشاط من جميع العناصر
+            categoryItems.forEach(i => i.classList.remove('active'));
+            // إضافة النشاط للعنصر المحدد
+            item.classList.add('active');
+            
+            // تحديث الفئة المحددة
+            currentCategory = item.getAttribute('data-category');
+            currentCategoryElement.textContent = categoryNames[currentCategory];
+            
+            // إعادة عرض الطلاب
+            renderStudents();
+            updateStats();
+        }
+
+        // عرض الطلاب بناءً على الفئة المحددة
+        function renderStudents() {
+            studentsTableHead.innerHTML = '';
+            studentsTableBody.innerHTML = '';
+            
+            // عرض ملاحظة الفئة
+            if (currentCategory !== 'all' && categoryNotes[currentCategory]) {
+                categoryNote.innerHTML = `<strong>ملاحظة:</strong> ${categoryNotes[currentCategory]}`;
+                categoryNote.style.display = 'block';
+            } else {
+                categoryNote.style.display = 'none';
+            }
+            
+            // إنشاء رأس الجدول
+            const headerRow = document.createElement('tr');
+            tableHeaders[currentCategory].forEach(headerText => {
+                const th = document.createElement('th');
+                th.textContent = headerText;
+                headerRow.appendChild(th);
+            });
+            studentsTableHead.appendChild(headerRow);
+            
+            let filteredStudents = students;
+            if (currentCategory !== 'all') {
+                filteredStudents = students.filter(student => student.category === currentCategory);
+            }
+            
+            if (filteredStudents.length === 0) {
+                emptyState.style.display = 'block';
+                document.querySelector('.table-container table').style.display = 'none';
+            } else {
+                emptyState.style.display = 'none';
+                document.querySelector('.table-container table').style.display = 'table';
+                
+                filteredStudents.forEach((student, index) => {
+                    const row = document.createElement('tr');
+                    
+                    let rowContent = '';
+                    
+                    if (currentCategory === 'all') {
+                        rowContent = `
+                            <td>${index + 1}</td>
+                            <td>${student.name}</td>
+                            <td>${student.grade}</td>
+                            <td>${categoryNames[student.category]}</td>
+                            <td>${student.details}</td>
+                            <td>${student.phone || ''}</td>
+                            <td class="actions">
+                                <button class="action-btn edit-btn" data-id="${student.id}">
+                                    <i class="fas fa-edit"></i> تعديل
+                                </button>
+                                <button class="action-btn delete-btn" data-id="${student.id}">
+                                    <i class="fas fa-trash"></i> حذف
+                                </button>
+                            </td>
+                        `;
+                    } else if (currentCategory === 'disabilities') {
+                        rowContent = `
+                            <td>${index + 1}</td>
+                            <td>${student.name}</td>
+                            <td>${student.grade}</td>
+                            <td>${student.details}</td>
+                            <td>${student.severity || ''}</td>
+                            <td>${student.multiple || ''}</td>
+                            <td>${student.services || ''}</td>
+                            <td>${student.phone || ''}</td>
+                            <td class="actions">
+                                <button class="action-btn edit-btn" data-id="${student.id}">
+                                    <i class="fas fa-edit"></i> تعديل
+                                </button>
+                                <button class="action-btn delete-btn" data-id="${student.id}">
+                                    <i class="fas fa-trash"></i> حذف
+                                </button>
+                            </td>
+                        `;
+                    } else if (currentCategory === 'other-nationalities') {
+                        rowContent = `
+                            <td>${index + 1}</td>
+                            <td>${student.name}</td>
+                            <td>${student.grade}</td>
+                            <td>${student.details}</td>
+                            <td>${student.problems || ''}</td>
+                            <td>${student.services || ''}</td>
+                            <td>${student.phone || ''}</td>
+                            <td class="actions">
+                                <button class="action-btn edit-btn" data-id="${student.id}">
+                                    <i class="fas fa-edit"></i> تعديل
+                                </button>
+                                <button class="action-btn delete-btn" data-id="${student.id}">
+                                    <i class="fas fa-trash"></i> حذف
+                                </button>
+                            </td>
+                        `;
+                    } else {
+                        rowContent = `
+                            <td>${index + 1}</td>
+                            <td>${student.name}</td>
+                            <td>${student.grade}</td>
+                            <td>${student.details}</td>
+                            <td>${student.phone || ''}</td>
+                            <td>${student.notes || ''}</td>
+                            <td class="actions">
+                                <button class="action-btn edit-btn" data-id="${student.id}">
+                                    <i class="fas fa-edit"></i> تعديل
+                                </button>
+                                <button class="action-btn delete-btn" data-id="${student.id}">
+                                    <i class="fas fa-trash"></i> حذف
+                                </button>
+                            </td>
+                        `;
+                    }
+                    
+                    row.innerHTML = rowContent;
+                    studentsTableBody.appendChild(row);
+                });
+                
+                // إضافة مستمعي الأحداث للأزرار بعد إنشاء الجدول
+                attachEventListeners();
+            }
+        }
+
+        // إضافة مستمعي الأحداث للأزرار
+        function attachEventListeners() {
+            document.querySelectorAll('.edit-btn').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    const id = parseInt(btn.getAttribute('data-id'));
+                    editStudent(id);
+                });
+            });
+            
+            document.querySelectorAll('.delete-btn').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    const id = parseInt(btn.getAttribute('data-id'));
+                    deleteStudent(id);
+                });
+            });
+        }
+
+        // تحديث الإحصائيات
+        function updateStats() {
+            totalStudentsElement.textContent = students.length;
+            
+            let filteredStudents = students;
+            if (currentCategory !== 'all') {
+                filteredStudents = students.filter(student => student.category === currentCategory);
+            }
+            
+            activeCategoryElement.textContent = filteredStudents.length;
+        }
+
+        // فتح نموذج الإضافة
+        function openAddModal() {
+            modalTitle.textContent = `إضافة طالب جديد - ${currentCategory === 'all' ? 'عام' : categoryNames[currentCategory]}`;
+            studentForm.reset();
+            studentIdInput.value = '';
+            studentCategoryTypeInput.value = currentCategory === 'all' ? '' : currentCategory;
+            editingStudentId = null;
+            
+            // إنشاء الحقول الخاصة بالفئة
+            createCategorySpecificFields(currentCategory === 'all' ? '' : currentCategory);
+            
+            studentModal.style.display = 'flex';
+        }
+
+        // إنشاء الحقول الخاصة بالفئة
+        function createCategorySpecificFields(category) {
+            categorySpecificFields.innerHTML = '';
+            
+            if (category === '') {
+                // إذا كانت الفئة "جميع الطلاب"، نضيف حقل اختيار الفئة
+                categorySpecificFields.innerHTML = `
+                    <div class="form-group">
+                        <label for="studentCategory">الفئة</label>
+                        <select id="studentCategory" required>
+                            <option value="">اختر الفئة</option>
+                            <option value="frequent-absence">الغياب المتكرر</option>
+                            <option value="low-achievement">ضعاف التحصيل (المكملين)</option>
+                            <option value="repeaters">الطلبة المعيدين</option>
+                            <option value="behavioral">المشكلات السلوكية</option>
+                            <option value="orphans">الطلبة الأيتام</option>
+                            <option value="dropouts">التاركون (المتسربون)</option>
+                            <option value="living-with-relatives">المقيمون مع غير الوالدين</option>
+                            <option value="chronic-diseases">ذوو الأمراض المزمنة</option>
+                            <option value="disabilities">ذوو الصعوبات والإعاقات</option>
+                            <option value="talented">الموهوبون</option>
+                            <option value="other-nationalities">الجنسيات الأخرى</option>
+                            <option value="exceptional-circumstances">ذوو الظروف الاستثنائية</option>
+                            <option value="child-labor">متأثرون بعمل الأطفال</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="studentDetails">التفاصيل</label>
+                        <input type="text" id="studentDetails" placeholder="معلومات إضافية عن الحالة" required>
+                    </div>
+                `;
+                return;
+            }
+            
+            let fieldsHTML = '';
+            
+            switch(category) {
+                case 'frequent-absence':
+                    fieldsHTML = `
+                        <label for="studentDetails">أيام الغياب</label>
+                        <input type="text" id="studentDetails" placeholder="مثال: 15 يوم غياب" required>
+                    `;
+                    break;
+                case 'low-achievement':
+                    fieldsHTML = `
+                        <label for="studentDetails">عدد الإكمالات</label>
+                        <input type="text" id="studentDetails" placeholder="مثال: 3 إكمالات" required>
+                    `;
+                    break;
+                case 'repeaters':
+                    fieldsHTML = `
+                        <label for="studentDetails">سبب الإعادة</label>
+                        <select id="studentDetails" required>
+                            <option value="">اختر السبب</option>
+                            <option value="غياب">غياب</option>
+                            <option value="تحصيل">تحصيل</option>
+                        </select>
+                    `;
+                    break;
+                case 'behavioral':
+                    fieldsHTML = `
+                        <label for="studentDetails">نوع المشكلة</label>
+                        <input type="text" id="studentDetails" placeholder="مثال: عنف لفظي، تخريب" required>
+                    `;
+                    break;
+                case 'orphans':
+                    fieldsHTML = `
+                        <label for="studentDetails">جهة اليتم</label>
+                        <select id="studentDetails" required>
+                            <option value="">اختر الجهة</option>
+                            <option value="أب">أب</option>
+                            <option value="أم">أم</option>
+                            <option value="كلاهما">كلاهما</option>
+                        </select>
+                    `;
+                    break;
+                case 'dropouts':
+                    fieldsHTML = `
+                        <label for="studentDetails">تاريخ التسرب</label>
+                        <input type="text" id="studentDetails" placeholder="مثال: 15/10/2023" required>
+                    `;
+                    break;
+                case 'living-with-relatives':
+                    fieldsHTML = `
+                        <label for="studentDetails">جهة الإقامة</label>
+                        <input type="text" id="studentDetails" placeholder="مثال: الجد، الخالة، ..." required>
+                    `;
+                    break;
+                case 'chronic-diseases':
+                    fieldsHTML = `
+                        <label for="studentDetails">نوع المرض</label>
+                        <input type="text" id="studentDetails" placeholder="مثال: السكري، الربو، ..." required>
+                    `;
+                    break;
+                case 'disabilities':
+                    fieldsHTML = `
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="studentDetails">نوع الإعاقة</label>
+                                <input type="text" id="studentDetails" placeholder="مثال: صعوبات تعلم، إعاقة بصرية" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="studentSeverity">الشدة</label>
+                                <select id="studentSeverity">
+                                    <option value="">اختر الشدة</option>
+                                    <option value="بسيطة">بسيطة</option>
+                                    <option value="متوسطة">متوسطة</option>
+                                    <option value="شديدة">شديدة</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="studentMultiple">هل هو متعدد الإعاقات؟</label>
+                                <select id="studentMultiple">
+                                    <option value="">اختر</option>
+                                    <option value="نعم">نعم</option>
+                                    <option value="لا">لا</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="studentServices">الخدمات المقدمة</label>
+                                <input type="text" id="studentServices" placeholder="مثال: دروس تقوية، مقعد خاص">
+                            </div>
+                        </div>
+                    `;
+                    break;
+                case 'talented':
+                    fieldsHTML = `
+                        <label for="studentDetails">نوع الموهبة</label>
+                        <input type="text" id="studentDetails" placeholder="مثال: موهوب في الرياضيات، الرسم" required>
+                    `;
+                    break;
+                case 'other-nationalities':
+                    fieldsHTML = `
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="studentDetails">الجنسية</label>
+                                <input type="text" id="studentDetails" placeholder="مثال: سوري، مصري" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="studentProblems">المشكلات (إن وجدت)</label>
+                                <input type="text" id="studentProblems" placeholder="مثال: صعوبة في اللغة">
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="studentServices">الخدمة الإرشادية المقدمة</label>
+                            <input type="text" id="studentServices" placeholder="مثال: دروس دعم في اللغة العربية">
+                        </div>
+                    `;
+                    break;
+                case 'exceptional-circumstances':
+                    fieldsHTML = `
+                        <label for="studentDetails">نوع الظرف</label>
+                        <input type="text" id="studentDetails" placeholder="مثال: طلاق الوالدين، وفاة الأب" required>
+                    `;
+                    break;
+                case 'child-labor':
+                    fieldsHTML = `
+                        <label for="studentDetails">نوع العمل</label>
+                        <input type="text" id="studentDetails" placeholder="مثال: يعمل في ورشة، متجر" required>
+                    `;
+                    break;
+                default:
+                    fieldsHTML = `
+                        <label for="studentDetails">التفاصيل</label>
+                        <input type="text" id="studentDetails" placeholder="معلومات إضافية عن الحالة">
+                    `;
+            }
+            
+            categorySpecificFields.innerHTML = fieldsHTML;
+        }
+
+        // فتح نموذج التعديل
+        function editStudent(id) {
+            const student = students.find(s => s.id === id);
+            if (student) {
+                modalTitle.textContent = `تعديل بيانات الطالب - ${categoryNames[student.category]}`;
+                studentIdInput.value = student.id;
+                studentNameInput.value = student.name;
+                studentGradeInput.value = student.grade;
+                studentCategoryTypeInput.value = student.category;
+                studentPhoneInput.value = student.phone || '';
+                studentNotesInput.value = student.notes || '';
+                
+                // إنشاء الحقول الخاصة بالفئة
+                createCategorySpecificFields(student.category);
+                
+                // ملء الحقول الخاصة بالفئة
+                setTimeout(() => {
+                    document.getElementById('studentDetails').value = student.details || '';
+                    
+                    if (student.category === 'disabilities') {
+                        if (document.getElementById('studentSeverity')) {
+                            document.getElementById('studentSeverity').value = student.severity || '';
+                        }
+                        if (document.getElementById('studentMultiple')) {
+                            document.getElementById('studentMultiple').value = student.multiple || '';
+                        }
+                        if (document.getElementById('studentServices')) {
+                            document.getElementById('studentServices').value = student.services || '';
+                        }
+                    } else if (student.category === 'other-nationalities') {
+                        if (document.getElementById('studentProblems')) {
+                            document.getElementById('studentProblems').value = student.problems || '';
+                        }
+                        if (document.getElementById('studentServices')) {
+                            document.getElementById('studentServices').value = student.services || '';
+                        }
+                    } else if (student.category === 'all') {
+                        if (document.getElementById('studentCategory')) {
+                            document.getElementById('studentCategory').value = student.category;
+                        }
+                    }
+                }, 100);
+                
+                editingStudentId = id;
+                studentModal.style.display = 'flex';
+            }
+        }
+
+        // حفظ الطالب (إضافة أو تعديل)
+        function saveStudent(e) {
+            e.preventDefault();
+            
+            let category = studentCategoryTypeInput.value;
+            
+            // إذا كانت الفئة "all" (جميع الطلاب)، نحتاج إلى الحصول على الفئة من الحقل المنفصل
+            if (category === '' && document.getElementById('studentCategory')) {
+                category = document.getElementById('studentCategory').value;
+                if (!category) {
+                    alert('يرجى تحديد فئة الطالب أولاً');
+                    return;
+                }
+            }
+            
+            if (!category) {
+                category = currentCategory === 'all' ? '' : currentCategory;
+            }
+            
+            if (!category) {
+                alert('يرجى تحديد فئة الطالب أولاً');
+                return;
+            }
+            
+            const studentData = {
+                name: studentNameInput.value,
+                grade: studentGradeInput.value,
+                category: category,
+                details: document.getElementById('studentDetails').value,
+                phone: studentPhoneInput.value,
+                notes: studentNotesInput.value
+            };
+            
+            // إضافة الحقول الخاصة بفئة الإعاقات
+            if (category === 'disabilities') {
+                studentData.severity = document.getElementById('studentSeverity') ? document.getElementById('studentSeverity').value : '';
+                studentData.multiple = document.getElementById('studentMultiple') ? document.getElementById('studentMultiple').value : '';
+                studentData.services = document.getElementById('studentServices') ? document.getElementById('studentServices').value : '';
+            }
+            
+            // إضافة الحقول الخاصة بفئة الجنسيات الأخرى
+            if (category === 'other-nationalities') {
+                studentData.problems = document.getElementById('studentProblems') ? document.getElementById('studentProblems').value : '';
+                studentData.services = document.getElementById('studentServices') ? document.getElementById('studentServices').value : '';
+            }
+            
+            if (editingStudentId) {
+                // تحديث الطالب الموجود
+                const index = students.findIndex(s => s.id === editingStudentId);
+                if (index !== -1) {
+                    students[index] = { ...students[index], ...studentData };
+                }
+            } else {
+                // إضافة طالب جديد
+                const newId = students.length > 0 ? Math.max(...students.map(s => s.id)) + 1 : 1;
+                students.push({ id: newId, ...studentData });
+            }
+            
+            closeModal();
+            renderStudents();
+            updateStats();
+            showNotification(editingStudentId ? 'تم تحديث بيانات الطالب بنجاح' : 'تم إضافة الطالب بنجاح', 'success');
+        }
+
+        // حذف طالب
+        function deleteStudent(id) {
+            if (confirm('هل أنت متأكد من حذف هذا الطالب؟')) {
+                students = students.filter(student => student.id !== id);
+                renderStudents();
+                updateStats();
+                showNotification('تم حذف الطالب بنجاح', 'success');
+            }
+        }
+
+        // إغلاق النموذج
+        function closeModal() {
+            studentModal.style.display = 'none';
+        }
+
+        // إنشاء التقرير والتبديل إليه
+        function generateReportAndSwitch() {
+            generateReport();
+            switchTab('report');
+        }
+
+        // التبديل إلى قسم الإدارة
+        function switchToManagement() {
+            switchTab('management');
+        }
+
+        // إنشاء التقرير
+        function generateReport() {
+            reportContainer.innerHTML = '';
+            
+            // إنشاء صفحات التقرير لكل فئة
+            const categories = Object.keys(reportCategoryNames);
+            
+            categories.forEach(category => {
+                const categoryStudents = students.filter(student => student.category === category);
+                
+                if (categoryStudents.length > 0) {
+                    const reportPage = document.createElement('div');
+                    reportPage.className = 'report-page';
+                    
+                    let tableContent = '';
+                    
+                    // إنشاء الجدول بناءً على الفئة
+                    switch(category) {
+                        case 'frequent-absence':
+                            tableContent = `
+                                <thead>
+                                    <tr>
+                                        <th>الرقم</th>
+                                        <th>اسم الطالب</th>
+                                        <th>الصف</th>
+                                        <th>أيام الغياب</th>
+                                        <th>رقم الهاتف</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    ${categoryStudents.map((student, index) => `
+                                        <tr>
+                                            <td>${index + 1}</td>
+                                            <td>${student.name}</td>
+                                            <td>${student.grade}</td>
+                                            <td>${student.details}</td>
+                                            <td>${student.phone || ''}</td>
+                                        </tr>
+                                    `).join('')}
+                                </tbody>
+                            `;
+                            break;
+                        case 'low-achievement':
+                            tableContent = `
+                                <thead>
+                                    <tr>
+                                        <th>الرقم</th>
+                                        <th>اسم الطالب</th>
+                                        <th>الصف</th>
+                                        <th>عدد الإكمالات</th>
+                                        <th>رقم الهاتف</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    ${categoryStudents.map((student, index) => `
+                                        <tr>
+                                            <td>${index + 1}</td>
+                                            <td>${student.name}</td>
+                                            <td>${student.grade}</td>
+                                            <td>${student.details}</td>
+                                            <td>${student.phone || ''}</td>
+                                        </tr>
+                                    `).join('')}
+                                </tbody>
+                            `;
+                            break;
+                        case 'repeaters':
+                            tableContent = `
+                                <thead>
+                                    <tr>
+                                        <th>الرقم</th>
+                                        <th>اسم الطالب</th>
+                                        <th>الصف</th>
+                                        <th>سبب الإعادة</th>
+                                        <th>رقم الهاتف</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    ${categoryStudents.map((student, index) => `
+                                        <tr>
+                                            <td>${index + 1}</td>
+                                            <td>${student.name}</td>
+                                            <td>${student.grade}</td>
+                                            <td>${student.details}</td>
+                                            <td>${student.phone || ''}</td>
+                                        </tr>
+                                    `).join('')}
+                                </tbody>
+                            `;
+                            break;
+                        case 'behavioral':
+                            tableContent = `
+                                <thead>
+                                    <tr>
+                                        <th>الرقم</th>
+                                        <th>اسم الطالب</th>
+                                        <th>الصف</th>
+                                        <th>نوع المشكلة</th>
+                                        <th>رقم الهاتف</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    ${categoryStudents.map((student, index) => `
+                                        <tr>
+                                            <td>${index + 1}</td>
+                                            <td>${student.name}</td>
+                                            <td>${student.grade}</td>
+                                            <td>${student.details}</td>
+                                            <td>${student.phone || ''}</td>
+                                        </tr>
+                                    `).join('')}
+                                </tbody>
+                            `;
+                            break;
+                        case 'orphans':
+                            tableContent = `
+                                <thead>
+                                    <tr>
+                                        <th>الرقم</th>
+                                        <th>اسم الطالب</th>
+                                        <th>الصف</th>
+                                        <th>جهة اليتم</th>
+                                        <th>رقم الهاتف</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    ${categoryStudents.map((student, index) => `
+                                        <tr>
+                                            <td>${index + 1}</td>
+                                            <td>${student.name}</td>
+                                            <td>${student.grade}</td>
+                                            <td>${student.details}</td>
+                                            <td>${student.phone || ''}</td>
+                                        </tr>
+                                    `).join('')}
+                                </tbody>
+                            `;
+                            break;
+                        default:
+                            tableContent = `
+                                <thead>
+                                    <tr>
+                                        <th>الرقم</th>
+                                        <th>اسم الطالب</th>
+                                        <th>الصف</th>
+                                        <th>التفاصيل</th>
+                                        <th>رقم الهاتف</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    ${categoryStudents.map((student, index) => `
+                                        <tr>
+                                            <td>${index + 1}</td>
+                                            <td>${student.name}</td>
+                                            <td>${student.grade}</td>
+                                            <td>${student.details}</td>
+                                            <td>${student.phone || ''}</td>
+                                        </tr>
+                                    `).join('')}
+                                </tbody>
+                            `;
+                    }
+                    
+                    reportPage.innerHTML = `
+                        <div class="report-header">
+                            <h1>تقرير الفئات الطلابية - العام الدراسي 2026-2025</h1>
+                            <div class="date">الفترة: من 03/09/2025 إلى 03/11/2025</div>
+                        </div>
+                        
+                        <div class="report-category-title">${reportCategoryNames[category]}</div>
+                        
+                        <div class="report-note">
+                            <strong>ملاحظة:</strong> ${categoryNotes[category]}
+                        </div>
+                        
+                        <div class="student-count">عدد الطلاب: ${categoryStudents.length} طالب</div>
+                        
+                        <table class="report-table">
+                            ${tableContent}
+                        </table>
+                    `;
+                    
+                    reportContainer.appendChild(reportPage);
+                }
+            });
+            
+            // إضافة تذييل التقرير
+            const reportFooter = document.createElement('div');
+            reportFooter.className = 'report-footer';
+            reportFooter.innerHTML = `
+                <p>تم إنشاء التقرير بواسطة نظام إدارة معلومات التعليم EMIS</p>
+                <p>تاريخ الطباعة: ${new Date().toLocaleDateString('ar-EG')} | اسم المستخدم: يوسف محمد احمد الكوثر</p>
+            `;
+            reportContainer.appendChild(reportFooter);
+        }
+
+        // إظهار إشعار
+        function showNotification(message, type) {
+            const notification = document.createElement('div');
+            notification.textContent = message;
+            notification.style.position = 'fixed';
+            notification.style.top = '20px';
+            notification.style.right = '20px';
+            notification.style.padding = '15px 20px';
+            notification.style.borderRadius = '5px';
+            notification.style.color = 'white';
+            notification.style.fontWeight = 'bold';
+            notification.style.zIndex = '10000';
+            notification.style.boxShadow = '0 4px 12px rgba(0,0,0,0.15)';
+            notification.style.animation = 'slideInRight 0.3s, fadeOut 0.3s 2.7s';
+            
+            if (type === 'success') {
+                notification.style.backgroundColor = '#27ae60';
+            } else if (type === 'error') {
+                notification.style.backgroundColor = '#e74c3c';
+            } else {
+                notification.style.backgroundColor = '#3498db';
+            }
+            
+            document.body.appendChild(notification);
+            
+            setTimeout(() => {
+                if (document.body.contains(notification)) {
+                    document.body.removeChild(notification);
+                }
+            }, 3000);
+        }
+
+        // بدء التطبيق
+        document.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+</html>
